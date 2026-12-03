@@ -1,0 +1,35 @@
+
+# SIGHTX IoT System
+
+SIGHTX dirancang sebagai perangkat peringatan jarak berbasis ESP32 dengan sensor VL53L1X, input sentuh TTP223, motor getar, dan buzzer. Dashboard React + Vite + TypeScript sudah dapat dijalankan dengan data simulasi. Integrasi gateway Raspberry Pi 5, Mosquitto, FastAPI, PostgreSQL, dan perangkat fisik mengikuti milestone pengembangan. [Status proyek](docs/PRD-IOT.md#3-hasil-analisis-repositori)
+
+## Menjalankan dashboard
+
+Gunakan Node.js 20 mulai versi 20.19, atau Node.js 22.12 ke atas, beserta npm. Jalankan perintah ini dari root repositori.
+
+```powershell
+cd frontend
+npm.cmd ci
+npm.cmd run dev
+```
+
+Buka alamat yang ditampilkan Vite, biasanya `http://localhost:5173`. Sesi bawaan memakai akun simulasi Operator. Untuk mencoba peran lain atau mengubah kondisi sensor, ikuti [Panduan dashboard simulasi](docs/DASHBOARD-SIMULATION.md).
+
+Untuk membuat dan meninjau build produksi, jalankan perintah ini di `frontend/`.
+
+```powershell
+npm.cmd run build
+npm.cmd run preview
+```
+
+Hasil build berada di `frontend/dist/`. Server hosting perlu mengarahkan rute aplikasi seperti `/devices/sightx-01` ke `index.html`.
+
+## Struktur repositori
+
+| Direktori                                                                      | Isi                                                                  |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| [docs/](docs/README.md)                                                         | PRD, spesifikasi, kontrak, risiko, rencana uji, dan panduan simulasi |
+| [docs/assets/hardware/](docs/HARDWARE-SPECIFICATION.md#gambar-referensi-proyek) | Gambar referensi Smart Glasses                                       |
+| [frontend/](frontend/package.json)                                              | Aplikasi dashboard dan konfigurasi build                             |
+
+Di `frontend/src/`, folder `app/` memuat rute dan state sesi. Halaman dikelompokkan di `features/`, dengan instrumen bersama di `components/`, model data di `simulation/`, dan stylesheet di `styles/`. [Struktur perangkat lunak](docs/SOFTWARE-SPECIFICATION.md#2-struktur-repositori)

@@ -1,0 +1,39 @@
+:root {
+  font-family: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  color: #162830;
+  background: #eef2f4;
+  font-synthesis: none;
+  font-variant-numeric: tabular-nums;
+  --ink: #162830;
+  --muted: #4f616d;
+  --blue: #155d8a;
+  --blue-dark: #10486b;
+  --line: #d8e1e6;
+  --canvas: #eef2f4;
+  --panel: #fff;
+  --rail: #142630;
+  --green: #226751;
+  --amber: #775000;
+  --red: #a32d29;
+  --clear: #4f6d85;
+  --caution: #aa7900;
+  --warning: #b95b14;
+  --danger: #b3261e;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+button:disabled, input:disabled, select:disabled { cursor: not-allowed; }
+a { color: inherit; text-decoration: none; }
+svg { vertical-align: middle; flex-shrink: 0; }
+h1, h2, h3, p, figure { margin: 0; }
+h1 { font-size: clamp(2rem, 4vw, 2.48rem); line-height: 1.08; letter-spacing: -.035em; }
+h2 { font-size: 1.23rem; line-height: 1.22; letter-spacing: -.015em; }
+h3 { font-size: 1.12rem; line-height: 1.25; }
+p { line-height: 1.5; }
+:focus-visible { outline: 3px solid #2677ac; outline-offset: 3px; }
+.muted, .caption { color: var(--muted); }
+.caption { font-size: .84rem; }
+.ok { color: var(--green); }
