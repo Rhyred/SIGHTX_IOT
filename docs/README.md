@@ -16,6 +16,8 @@ Dashboard React saat ini menggunakan simulator browser. PRD dan spesifikasi di b
 | [PRD](PRD-IOT.md) | Ruang lingkup, kebutuhan, kriteria penerimaan, dan milestone |
 | [Arsitektur sistem](SYSTEM-ARCHITECTURE.md) | Aliran data, mesin status, dan pemulihan layanan |
 | [Spesifikasi hardware](HARDWARE-SPECIFICATION.md) | Inventaris, pemeriksaan meja uji, dan referensi gambar |
+| [Desain mekanik dan file CAD](../design/README.md) | Model Blender, daftar bagian STL, ukuran mesh, dan alur persiapan cetak |
+| [Checklist validasi desain](../design/test.md) | Pemeriksaan mesh, pencetakan, dan perakitan |
 | [Spesifikasi software](SOFTWARE-SPECIFICATION.md) | Struktur kode saat ini dan rancangan firmware, backend, frontend, serta deployment |
 | [Spesifikasi UI/UX](UI-UX-SPECIFICATION.md) | Perilaku target, sketsa layar, dan aksesibilitas |
 

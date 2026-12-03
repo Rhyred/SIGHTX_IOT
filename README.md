@@ -29,6 +29,7 @@ Hasil build berada di `frontend/dist/`. Server hosting perlu mengarahkan rute ap
 | Direktori                                                                      | Isi                                                                  |
 | ------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
 | [docs/](docs/README.md)                                                         | PRD, spesifikasi, kontrak, risiko, rencana uji, dan panduan simulasi |
+| [design/](design/README.md)                                                     | Model CAD Blender, ekspor STL per komponen, dan checklist validasi |
 | [docs/assets/hardware/](docs/HARDWARE-SPECIFICATION.md#gambar-referensi-proyek) | Gambar referensi Smart Glasses                                       |
 | [frontend/](frontend/package.json)                                              | Aplikasi dashboard dan konfigurasi build                             |
 
