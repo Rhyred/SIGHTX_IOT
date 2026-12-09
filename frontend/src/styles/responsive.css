@@ -25,8 +25,8 @@
   .sidebar { position: fixed; z-index: 9; inset: 0 auto 0 0; width: min(262px, calc(100% - 38px)); visibility: hidden; transform: translateX(-106%); transition: transform 140ms ease, visibility 140ms; }
   .sidebar.is-open { visibility: visible; transform: translateX(0); }
   .sidebar-brand { display: flex; align-items: center; justify-content: space-between; }
-  .mobile-close { display: inline-grid; color: #d6e7ec; }
-  .mobile-close:hover { background: #254450; }
+  .mobile-close { display: inline-grid; color: #fff; }
+  .mobile-close:hover { background: #222; }
   .mobile-trigger { display: inline-grid; }
   .scrim { display: block; position: fixed; inset: 0; border: 0; z-index: 8; background: #172f426e; }
   .content, .topbar, .safety, .connection-banner { padding-left: 13px; padding-right: 13px; }
@@ -43,17 +43,33 @@
   .summary-item strong { font-size: 1.4rem; }
   .summary-label { font-size: .8rem; line-height: 1.18; }
   .safety { position: static; }
+  /* Target sentuh ≥ 44 px (UX spec §9) */
+  .icon-button, .topbar .icon-button, .device-open { width: 44px; height: 44px; }
+  .profile-trigger { min-height: 44px; }
+  .segmented button, .tabs button, .button { min-height: 44px; }
+  .text-link, .panel-link { min-height: 44px; display: inline-flex; align-items: center; }
+  a.device-ident { min-height: 44px; }
+  .field input, .field textarea, .field select, .table-tools select, table select, table input[type='number'], .search input { min-height: 44px; }
+  .profile-trigger { min-width: 44px; justify-content: center; }
+  input[type='checkbox'], input[type='radio'] { width: 24px; height: 24px; }
+  button.text-link, table button, table .table-link { min-height: 44px; min-width: 44px; }
+  .sidebar nav a { min-height: 48px; }
+  /* Teks minimum 12 px untuk label, 14 px untuk teks bacaan */
+  .ruler-ticks, .ruler-overlay, .strip-reading small, .caption, .log-code { font-size: .75rem; }
+  .ruler-ticks { height: 24px; }
+  .ruler-legend, .rack-legend, .status, .severity, .level, .page-date, .overview-time { font-size: .875rem; }
 }
 @media (max-width: 500px) {
-  .topbar-actions .icon-button { width: 29px; }
   .simulation-label { padding-inline: 5px; }
+  .topbar-actions { gap: 2px; }
+  .topbar { padding-inline: 8px; }
+  .topbar-location { min-width: 0; gap: 2px; }
+  .profile-trigger > svg:last-child { display: none; }
   .profile { padding-left: 4px; }
   .profile-trigger { padding-left: 2px; gap: 3px; }
   .avatar { width: 26px; height: 26px; }
   .page-head { align-items: flex-start; flex-wrap: wrap; }
   .overview-head { align-items: flex-end; }
-  .overview-time { font-size: .79rem; }
-  .page-date { font-size: .81rem; }
   .summary-item { display: grid; gap: 4px; align-content: start; padding-inline: 7px; }
   .summary-item strong { font-size: 1.32rem; }
   .summary-icon { width: 24px; height: 24px; }
@@ -64,12 +80,10 @@
   .device-strip-body { grid-template-columns: minmax(85px, .34fr) minmax(0, 1fr); }
   .strip-trace { display: none; }
   .device-strip-head { gap: 4px; }
-  .ruler-ticks { font-size: .68rem; }
   .panel-body, .instrument { padding: 12px; }
   .form-grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   th, td { padding-inline: 9px; }
   .table-tools { padding-inline: 10px; }
-  .command-panel .button { min-height: 43px; }
   .toast { right: 14px; bottom: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
