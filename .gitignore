@@ -5,6 +5,7 @@
 deploy/mosquitto/passwd
 deploy/mosquitto/acl
 *.key
+firmware/**/config.h
 
 # Python
 .venv/
