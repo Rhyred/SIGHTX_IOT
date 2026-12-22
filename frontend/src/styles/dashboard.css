@@ -52,6 +52,11 @@ a.device-ident:hover strong { color: var(--blue); text-decoration: underline; te
 .status-online { color: #22634e; background: #e8f3ec; }
 .status-offline { color: #5a6068; background: #eef1f3; }
 .status-sync { color: #245c79; background: #eaf3f7; }
+.hardware-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; align-items: start; }
+.strip-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .8125rem; color: var(--muted); }
+.strip-meta span { display: inline-flex; align-items: center; gap: 5px; }
+.strip-meta.is-muted { opacity: .7; }
+.strip-meta .meta-low { color: var(--danger); font-weight: 700; }
 .device-strip-body { display: grid; grid-template-columns: minmax(87px, .27fr) minmax(0, 1fr) minmax(63px, .31fr); gap: 13px; align-items: center; }
 .strip-reading > div, .instrument-head > div { display: flex; align-items: baseline; gap: 5px; }
 .strip-reading > div strong { font-size: clamp(1.4rem, 2.1vw, 2rem); line-height: 1; letter-spacing: -.035em; }
