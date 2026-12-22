@@ -26,6 +26,11 @@ function dashboardFallback(): Plugin {
 
 export default defineConfig({
   plugins: [tailwindcss(), dashboardFallback()],
+  // `vite preview` menolak Host header yang tidak dikenal. Daftarkan domain publik
+  // tempat aplikasi ini disajikan lewat reverse proxy.
+  preview: {
+    allowedHosts: ['sightx.rhyred.net', 'sightx.rhyred.my.id'],
+  },
   build: {
     rollupOptions: {
       input: {
