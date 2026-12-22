@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
-  alertTypes, getLevel, initialAlerts, initialDevices, initialLogs, newDevice, newId, simulatedDistance,
+  alertTypes, getLevel, initialAlerts, initialDevices, initialLogs, newDevice, newId, simulatedDistance, withDummyHardware,
   type Alert, type Command, type Device, type DeviceConfig, type LogEntry, type Role, type Severity,
 } from '../simulation/model'
 
@@ -41,11 +41,11 @@ const initialRules: Record<Alert['code'], AlertRule> = {
   DEVICE_DATA_STALE: { enabled: true, severity: 'info', cooldown: 60 },
 }
 
-function useStored<T>(key: string, fallback: T) {
+function useStored<T>(key: string, fallback: T, migrate: (value: T) => T = value => value) {
   const [value, setValue] = useState<T>(() => {
     try {
       const saved = localStorage.getItem('sightx.v1.' + key)
-      return saved === null ? fallback : JSON.parse(saved) as T
+      return saved === null ? fallback : migrate(JSON.parse(saved) as T)
     } catch {
       return fallback
     }
@@ -91,7 +91,7 @@ const DashboardContext = createContext<DashboardStore | null>(null)
 export function DashboardProvider({ children }: { children: ReactNode }) {
   const [accounts, setAccounts] = useStored('accounts', initialAccounts)
   const [accountId, setAccountId] = useStored<string | null>('account', 'operator')
-  const [devices, setDevices] = useStored('devices', initialDevices)
+  const [devices, setDevices] = useStored('devices', initialDevices, withDummyHardware)
   const [alerts, setAlerts] = useStored('alerts', initialAlerts)
   const [logs, setLogs] = useStored('logs', initialLogs)
   const [commands, setCommands] = useStored<Command[]>('commands', [])

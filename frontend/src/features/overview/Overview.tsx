@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { Activity, AlertTriangle, Cable, CircleCheck, Clock3, Cpu, Database, Radio, ScanLine, Server, Thermometer } from 'lucide-react'
+import { Activity, AlertTriangle, Battery, BatteryCharging, Cable, MapPin, CircleCheck, Clock3, Cpu, Database, Radio, ScanLine, Server, Thermometer } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Connection, Empty, LevelLabel, RangeRuler, SparkTrace } from '../../components/instruments'
 import { useDashboard } from '../../app/DashboardProvider'
-import { alertTypes, deviceReading, history, number, timeLabel, type Device } from '../../simulation/model'
+import { alertTypes, deviceReading, history, number, simulatedGps, simulatedPower, timeLabel, type Device } from '../../simulation/model'
 
 export function Overview() {
   const { devices, alerts, now, paused, preferences } = useDashboard()
@@ -76,6 +76,8 @@ function DeviceStrip({ device }: { device: Device }) {
   const { step, paused, now, preferences } = useDashboard()
   const { value, level, state } = deviceReading(device, step, paused)
   const samples = history(device, 60_000, now, 39)
+  const gps = simulatedGps(device, step)
+  const power = simulatedPower(device, step)
   return <article className="device-strip">
     <div className="device-strip-head">
       <Link className="device-ident" to={'/devices/' + device.id}>
@@ -93,5 +95,10 @@ function DeviceStrip({ device }: { device: Device }) {
       <RangeRuler config={device.activeConfig} value={value} state={state} />
       <div className="strip-trace"><SparkTrace samples={samples} color={state === 'offline' || paused ? 'gray' : 'blue'} /></div>
     </div>
+    {(power || gps) && <div className={'strip-meta' + (device.connectivity === 'online' ? '' : ' is-muted')}>
+      {power && <span className={power.battery <= 20 ? 'meta-low' : ''}>{power.charging ? <BatteryCharging size={14} /> : <Battery size={14} />}Baterai {power.battery}%{power.charging ? ' · mengisi' : ''} · {power.voltage.toFixed(2)} V</span>}
+      {gps && <span><MapPin size={14} />{gps.fix ? 'GPS ' + gps.lat.toFixed(4) + ', ' + gps.lng.toFixed(4) + ' · ' + gps.satellites + ' sat' : 'GPS belum terkunci'}</span>}
+      {device.hardware && <span><Cpu size={14} />{device.hardware.board}</span>}
+    </div>}
   </article>
 }

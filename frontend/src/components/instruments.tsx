@@ -92,6 +92,13 @@ export function TimeSeries({
   const limits = [0, config.danger, config.warning, config.caution, top]
   const ticks = Array.from({ length: 5 }, (_, i) => top * i / 4)
 
+  const readings = samples.flatMap(sample => sample.value === null ? [] : [sample.value])
+  const missing = samples.length - readings.length
+  const summary = readings.length
+    ? 'Ringkasan grafik: terendah ' + number(Math.min(...readings)) + ' milimeter, tertinggi ' + number(Math.max(...readings)) +
+      ' milimeter, terakhir ' + number(readings[readings.length - 1]) + ' milimeter' + (missing ? ', ' + missing + ' sampel tidak tersedia.' : '.')
+    : ''
+
   if (!path) return <div className="chart-empty"><CircleHelp size={23} /><strong>Belum ada bacaan pada rentang ini</strong><span>Pilih rentang yang lebih panjang jika perangkat pernah terhubung.</span></div>
   return <figure className="time-series">
     <svg viewBox="0 0 710 268" role="img" aria-label="Grafik jarak dalam milimeter terhadap waktu. Celah menandai sampel yang tidak tersedia." onPointerLeave={() => setIndex(null)} onPointerMove={event => {
@@ -116,6 +123,7 @@ export function TimeSeries({
         {selected && selected.value !== null && <circle className="chart-point" cx={x(selected.time)} cy={y(selected.value)} r="4" />}
       </g>
     </svg>
+    <p className="sr-only">{summary}</p>
     <figcaption>{selected ? timeLabel(selected.time, zone) + ' · ' + (selected.value === null ? 'Tidak ada data' : number(selected.value) + ' mm') : 'Jarak (mm) · ' + zone}</figcaption>
   </figure>
 }

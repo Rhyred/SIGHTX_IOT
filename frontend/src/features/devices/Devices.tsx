@@ -4,7 +4,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ConfigEditor } from './ConfigEditor'
 import { Connection, Empty, LevelLabel, Modal, RangeRuler, TimeSeries } from '../../components/instruments'
 import { useDashboard } from '../../app/DashboardProvider'
-import { connections, deviceReading, downloadCsv, history, number, qualities, timeLabel, type Device, type LogEntry } from '../../simulation/model'
+import { connections, deviceReading, downloadCsv, history, number, qualities, simulatedGps, simulatedPower, timeLabel, type Device, type LogEntry } from '../../simulation/model'
 
 export function Devices() {
   const { devices, account, registerDevice, preferences } = useDashboard()
@@ -115,6 +115,7 @@ function Live({ device, events }: { device: Device; events: LogEntry[] }) {
           <p className="instrument-caption"><Info size={16} />{state === 'offline' ? 'Bacaan terakhir yang diketahui.' : state === 'empty' ? 'Menunggu pembacaan pertama.' : state === 'stale' ? 'Pembaruan pembacaan dijeda.' : qualities[device.quality]}</p>
         </div>
       </section>
+      <div className="hardware-row"><HardwarePanels device={device} /></div>
       <section className="surface"><div className="panel-head"><h2>Jarak 5 menit terakhir</h2><Link className="text-link" to="?tab=history">Lihat riwayat</Link></div><div className="chart-panel"><TimeSeries samples={samples} config={device.activeConfig} zone={preferences.zone} events={events.map(event => ({ time: event.time, label: event.message }))} /></div></section>
       <section className="surface"><div className="panel-head"><h2>Event terbaru</h2></div><EventList events={events.slice(0, 4)} /></section>
     </div>
@@ -205,6 +206,39 @@ function HistoryView({ device, events }: { device: Device; events: LogEntry[] })
   </div>
 }
 
+function HardwarePanels({ device }: { device: Device }) {
+  const { step } = useDashboard()
+  const gps = simulatedGps(device, step)
+  const power = simulatedPower(device, step)
+  const hw = device.hardware
+  const live = device.connectivity === 'online' && !device.archived
+  return <>
+    {hw && <section className="surface"><div className="panel-head"><h2>Perangkat keras</h2><Cpu size={17} /></div><dl className="facts">
+      <div><dt>Pengendali</dt><dd>{hw.board}</dd></div>
+      <div><dt>Sensor jarak</dt><dd>{hw.sensor}</dd></div>
+      <div><dt>Sensor sentuh</dt><dd>{hw.touch}</dd></div>
+      <div><dt>Aktuator</dt><dd>{hw.actuators}</dd></div>
+      <div><dt>Pengisi daya</dt><dd>{hw.charger}</dd></div>
+      <div><dt>Penaik tegangan</dt><dd>{hw.boost}</dd></div>
+    </dl></section>}
+    {gps && <section className="surface"><div className="panel-head"><h2>Lokasi GPS</h2><span className="caption">Data dummy · NEO-M8N</span></div><dl className="facts">
+      <div><dt>Status fix</dt><dd>{gps.fix ? (live ? 'Terkunci' : 'Terakhir diketahui') : 'Belum terkunci'}</dd></div>
+      <div><dt>Koordinat</dt><dd>{gps.fix ? gps.lat.toFixed(5) + ', ' + gps.lng.toFixed(5) : '—'}</dd></div>
+      <div><dt>Satelit</dt><dd>{gps.satellites}</dd></div>
+      <div><dt>HDOP</dt><dd>{gps.fix ? gps.hdop.toFixed(1) : '—'}</dd></div>
+      <div><dt>Ketinggian</dt><dd>{gps.fix ? number(gps.altitude) + ' m' : '—'}</dd></div>
+      <div><dt>Kecepatan</dt><dd>{gps.fix ? gps.speed.toFixed(1) + ' m/s' : '—'}</dd></div>
+    </dl>{gps.fix && <p className="panel-body muted"><a className="text-link" target="_blank" rel="noreferrer" href={'https://www.openstreetmap.org/?mlat=' + gps.lat + '&mlon=' + gps.lng + '#map=18/' + gps.lat + '/' + gps.lng}>Buka di peta</a></p>}</section>}
+    {power && <section className="surface"><div className="panel-head"><h2>Daya</h2><span className="caption">Data dummy</span></div><dl className="facts">
+      <div><dt>Baterai</dt><dd>{power.battery}%{power.battery <= 20 ? ' · rendah' : ''}</dd></div>
+      <div><dt>Tegangan baterai</dt><dd>{power.voltage.toFixed(2)} V</dd></div>
+      <div><dt>Sumber</dt><dd>{power.source === 'baterai' ? 'Baterai' : power.source === 'usb-c' ? 'USB Type-C' : 'Micro USB'}</dd></div>
+      <div><dt>Pengisian</dt><dd>{power.charging ? 'Mengisi' : 'Tidak mengisi'}</dd></div>
+      <div><dt>Keluaran boost</dt><dd>{power.boostOut.toFixed(2)} V</dd></div>
+    </dl></section>}
+  </>
+}
+
 function Diagnostics({ device }: { device: Device }) {
   const { preferences } = useDashboard()
   return <section className="surface"><div className="panel-head"><h2>Diagnostik</h2><Gauge size={17} /></div><dl className="facts">
@@ -220,7 +254,7 @@ function Diagnostics({ device }: { device: Device }) {
 function DeviceHealth({ device }: { device: Device }) {
   const { account, setScenario } = useDashboard()
   return <div className="detail-grid equal">
-    <Diagnostics device={device} />
+    <div className="stack"><Diagnostics device={device} /><HardwarePanels device={device} /></div>
     <section className="surface"><div className="panel-head"><h2>Skenario perangkat</h2></div><div className="panel-body form-flow">
       <p className="muted">Ubah kondisi simulator untuk meninjau tampilan telemetri, gangguan, dan kontrol perangkat.</p>
       <label className="field"><span>Kondisi simulasi</span><select disabled={account?.role === 'viewer' || device.archived}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Activity, Bell, ChevronDown, Cpu, FlaskConical, Glasses, Info, LayoutGrid, List, LogOut, Menu, Pause, Play, Server, Settings2, TriangleAlert, X } from 'lucide-react'
 import { Link, Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { Empty } from '../components/instruments'
@@ -9,7 +9,7 @@ import { Logs } from '../features/logs/Logs'
 import { Overview } from '../features/overview/Overview'
 import { Settings } from '../features/settings/Settings'
 import { System } from '../features/system/System'
-import { roleNames } from '../simulation/model'
+import { connections, getLevel, levels, roleNames } from '../simulation/model'
 import { useDashboard } from './DashboardProvider'
 
 const navigation = [
@@ -26,7 +26,7 @@ function Brand() {
 }
 
 function Shell() {
-  const { account, alerts, paused, togglePause, signOut } = useDashboard()
+  const { account, alerts, devices, paused, togglePause, signOut } = useDashboard()
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const [menu, setMenu] = useState(false)
@@ -34,12 +34,31 @@ function Shell() {
   const open = alerts.filter(alert => alert.state !== 'resolved').length
   const current = navigation.find(item => item.path === '/' ? pathname === '/' : pathname.startsWith(item.path))?.label ?? 'Dashboard'
 
+  const first = useRef(true)
+  const previous = useRef<Record<string, string>>({})
+  const [announcement, setAnnouncement] = useState('')
+
   useEffect(() => {
     setMenu(false)
     setProfile(false)
     window.scrollTo(0, 0)
     document.title = current + ' · SIGHTX'
+    // Pindahkan fokus ke konten setelah pindah halaman agar pembaca layar membacakan halaman baru.
+    if (first.current) first.current = false
+    else document.getElementById('content')?.focus({ preventScroll: true })
   }, [pathname, current])
+
+  // Umumkan perubahan level jarak (bukan setiap nilai) lewat live region sopan.
+  useEffect(() => {
+    const changes: string[] = []
+    for (const device of devices) {
+      const level = getLevel(device, device.distance)
+      const text = level ? levels[level] : device.connectivity === 'online' ? 'Belum ada bacaan' : connections[device.connectivity]
+      if (previous.current[device.id] !== undefined && previous.current[device.id] !== text && !device.archived) changes.push(device.name + ': ' + text)
+      previous.current[device.id] = text
+    }
+    if (changes.length) setAnnouncement(changes.join('. '))
+  }, [devices])
 
   if (!account) return <Navigate to="/login" replace />
   return <div className="shell">
@@ -65,7 +84,7 @@ function Shell() {
         </div>
         <div className="topbar-actions">
           <span className="simulation-label" title="Data dan aksi berjalan di simulator browser"><FlaskConical size={15} />Simulasi</span>
-          <button type="button" className="icon-button live-toggle" aria-pressed={paused} onClick={togglePause} aria-label={paused ? 'Lanjutkan pembaruan' : 'Jeda pembaruan'} title={paused ? 'Lanjutkan pembaruan' : 'Jeda pembaruan'}>{paused ? <Play size={17} /> : <Pause size={17} />}</button>
+          <button type="button" className="icon-button live-toggle" aria-pressed={paused} onClick={togglePause} aria-label="Jeda pembaruan langsung" title={paused ? 'Lanjutkan pembaruan' : 'Jeda pembaruan'}>{paused ? <Play size={17} /> : <Pause size={17} />}</button>
           <Link className="icon-button bell-link" to="/alerts" aria-label={'Peringatan sistem, ' + open + ' terbuka'}><Bell size={19} />{open > 0 && <i />}</Link>
           <div className="profile" onKeyDown={event => { if (event.key === 'Escape') setProfile(false) }}>
             <button type="button" className="profile-trigger" aria-expanded={profile} onClick={() => setProfile(!profile)}>
@@ -83,6 +102,7 @@ function Shell() {
       <footer className="safety"><Info size={17} aria-hidden="true" /><p>Dashboard memantau dan mengatur. Peringatan jarak dijalankan oleh perangkat. Saat perangkat terputus, kondisinya tidak dapat dipastikan dari sini.</p></footer>
     </div>
     <AlertToast />
+    <div className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</div>
   </div>
 }
 

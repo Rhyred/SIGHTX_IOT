@@ -31,6 +31,35 @@ export interface DeviceConfig {
   hold: number
 }
 
+/** Data dummy modul GPS (ATGM336H / NEO-M8N). Belum terhubung ke perangkat fisik. */
+export interface GpsFix {
+  lat: number
+  lng: number
+  satellites: number
+  hdop: number
+  altitude: number
+  speed: number
+  fix: boolean
+}
+
+/** Data dummy catu daya: baterai Li-ion, modul TP4056, dan boost converter. */
+export interface PowerStatus {
+  battery: number
+  voltage: number
+  charging: boolean
+  source: 'baterai' | 'usb-c' | 'micro-usb'
+  boostOut: number
+}
+
+export interface Hardware {
+  board: string
+  sensor: string
+  touch: string
+  actuators: string
+  charger: string
+  boost: string
+}
+
 export interface Device {
   id: string
   name: string
@@ -41,6 +70,9 @@ export interface Device {
   lastSeen: number | null
   rssi: number | null
   ip: string | null
+  gps?: GpsFix | null
+  power?: PowerStatus | null
+  hardware?: Hardware
   archived: boolean
   muted: boolean
   version: number
@@ -125,6 +157,15 @@ export const defaults: DeviceConfig = {
 
 const started = Date.now()
 
+const dummyHardware: Hardware = {
+  board: 'ESP32-C3 Super Mini',
+  sensor: 'VL53L1X (ToF400C)',
+  touch: 'TTP223',
+  actuators: 'Motor getar + buzzer (driver TIP41C)',
+  charger: 'TP4056 USB Type-C',
+  boost: 'Mini boost 1,5 A (5 V)',
+}
+
 export function newDevice(id: string, name: string, description: string): Device {
   return {
     id, name, description, connectivity: 'unknown', quality: 'valid', distance: null, lastSeen: null,
@@ -138,17 +179,26 @@ export const initialDevices: Device[] = [
   {
     ...newDevice('sightx-01', 'Unit uji 01', 'Unit referensi · meja kalibrasi'),
     connectivity: 'online', distance: 842, lastSeen: started, ip: '192.168.4.21', rssi: -58,
+    hardware: dummyHardware,
+    gps: { lat: -6.9175, lng: 107.6191, satellites: 9, hdop: 1.1, altitude: 768, speed: 0, fix: true },
+    power: { battery: 87, voltage: 4.01, charging: false, source: 'baterai', boostOut: 5.02 },
     version: 8, activeVersion: 8,
     revisions: [{ version: 8, config: { ...defaults }, time: started - 86_400_000 }, { version: 7, config: { ...defaults, warning: 1100 }, time: started - 172_800_000 }],
   },
   {
     ...newDevice('sightx-02', 'Unit uji 02', 'Pengujian jangkauan Wi-Fi'),
     connectivity: 'offline', distance: 1210, lastSeen: started - 168_000, version: 4, activeVersion: 4,
+    hardware: dummyHardware,
+    gps: { lat: -6.9211, lng: 107.6074, satellites: 0, hdop: 99, altitude: 771, speed: 0, fix: false },
+    power: { battery: 18, voltage: 3.52, charging: false, source: 'baterai', boostOut: 4.71 },
     revisions: [{ version: 4, config: { ...defaults }, time: started - 86_400_000 }],
   },
   {
     ...newDevice('sightx-03', 'Unit uji 03', 'Pengujian pemulihan sensor'),
     connectivity: 'online', quality: 'error', lastSeen: started, ip: '192.168.4.23', rssi: -65, version: 6, activeVersion: 6,
+    hardware: dummyHardware,
+    gps: { lat: -6.9147, lng: 107.6098, satellites: 6, hdop: 1.8, altitude: 765, speed: 1.2, fix: true },
+    power: { battery: 64, voltage: 3.86, charging: true, source: 'usb-c', boostOut: 5.01 },
     revisions: [{ version: 6, config: { ...defaults }, time: started - 86_400_000 }],
   },
 ]
@@ -173,6 +223,38 @@ export function simulatedDistance(device: Device, step: number) {
   return Math.max(device.activeConfig.min, Math.min(device.activeConfig.max, Math.round(
     device.distance + device.activeConfig.offset + 26 * Math.sin(step / 5) + 13 * Math.sin(step / 2.7),
   )))
+}
+
+/** Melengkapi perangkat tersimpan (localStorage lama) dengan data dummy GPS, daya, dan perangkat keras. */
+export function withDummyHardware(devices: Device[]): Device[] {
+  return devices.map(device => {
+    const seed = initialDevices.find(item => item.id === device.id)
+    if (!seed) return device
+    return { ...device, gps: device.gps ?? seed.gps, power: device.power ?? seed.power, hardware: device.hardware ?? seed.hardware }
+  })
+}
+
+/** Variasi kecil data dummy GPS agar terlihat hidup. Perangkat offline memakai nilai terakhir. */
+export function simulatedGps(device: Device, step: number): GpsFix | null {
+  const gps = device.gps
+  if (!gps) return null
+  if (device.connectivity !== 'online' || !gps.fix) return gps
+  return {
+    ...gps,
+    lat: gps.lat + 0.000012 * Math.sin(step / 9),
+    lng: gps.lng + 0.000012 * Math.cos(step / 9),
+    satellites: Math.max(4, gps.satellites + Math.round(Math.sin(step / 13))),
+    hdop: Math.round((gps.hdop + 0.1 * Math.sin(step / 7)) * 10) / 10,
+  }
+}
+
+/** Baterai dummy: turun atau naik sangat pelan sesuai status pengisian. */
+export function simulatedPower(device: Device, step: number): PowerStatus | null {
+  const power = device.power
+  if (!power) return null
+  if (device.connectivity !== 'online') return power
+  const battery = Math.max(0, Math.min(100, power.battery + (power.charging ? 1 : -1) * Math.floor(step / 40)))
+  return { ...power, battery, voltage: Math.round((3.3 + battery * 0.009) * 100) / 100 }
 }
 
 export function getLevel(device: Device, distance: number | null): Level | null {
