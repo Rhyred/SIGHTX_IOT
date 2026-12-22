@@ -13,7 +13,7 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Buka alamat yang ditampilkan Vite, biasanya `http://localhost:5173`. Sesi bawaan memakai akun simulasi Operator. Untuk mencoba peran lain atau mengubah kondisi sensor, ikuti [Panduan dashboard simulasi](docs/DASHBOARD-SIMULATION.md).
+Buka alamat yang ditampilkan Vite, biasanya `http://localhost:5173`. Alamat itu menampilkan landing page Smart Glasses, dan dashboard ada di `http://localhost:5173/dashboard/` (tombol **Dashboard** di navbar landing). Keduanya satu aplikasi Vite dengan satu port. Sesi bawaan memakai akun simulasi Operator. Untuk mencoba peran lain atau mengubah kondisi sensor, ikuti [Panduan dashboard simulasi](docs/DASHBOARD-SIMULATION.md).
 
 Untuk membuat dan meninjau build produksi, jalankan perintah ini di `frontend/`.
 
@@ -22,7 +22,7 @@ npm.cmd run build
 npm.cmd run preview
 ```
 
-Hasil build berada di `frontend/dist/`. Server hosting perlu mengarahkan rute aplikasi seperti `/devices/sightx-01` ke `index.html`.
+Hasil build berada di `frontend/dist/`. Server hosting perlu mengarahkan rute dashboard seperti `/dashboard/devices/sightx-01` ke `dashboard/index.html`. Landing page (`/`) tidak butuh pengarahan khusus. Alamat tombol Dashboard bisa diganti lewat `VITE_DASHBOARD_URL` (bawaannya `/dashboard/`).
 
 ## Struktur repositori
 
@@ -31,6 +31,6 @@ Hasil build berada di `frontend/dist/`. Server hosting perlu mengarahkan rute ap
 | [docs/](docs/README.md)                                                         | PRD, spesifikasi, kontrak, risiko, rencana uji, dan panduan simulasi |
 | [design/](design/README.md)                                                     | Model CAD Blender, ekspor STL per komponen, dan checklist validasi |
 | [docs/assets/hardware/](docs/HARDWARE-SPECIFICATION.md#gambar-referensi-proyek) | Gambar referensi Smart Glasses                                       |
-| [frontend/](frontend/package.json)                                              | Aplikasi dashboard dan konfigurasi build                             |
+| [frontend/](frontend/package.json)                                              | Landing page (`/`) dan dashboard (`/dashboard/`), satu aplikasi Vite |
 
-Di `frontend/src/`, folder `app/` memuat rute dan state sesi. Halaman dikelompokkan di `features/`, dengan instrumen bersama di `components/`, model data di `simulation/`, dan stylesheet di `styles/`. [Struktur perangkat lunak](docs/SOFTWARE-SPECIFICATION.md#2-struktur-repositori)
+Di `frontend/src/`, folder `landing/` memuat landing page (React Three Fiber, GSAP, Tailwind). Folder `app/` memuat rute dan state sesi dashboard. Halaman dikelompokkan di `features/`, dengan instrumen bersama di `components/`, model data di `simulation/`, dan stylesheet di `styles/`. [Struktur perangkat lunak](docs/SOFTWARE-SPECIFICATION.md#2-struktur-repositori)

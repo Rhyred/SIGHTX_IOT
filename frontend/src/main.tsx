@@ -10,7 +10,7 @@ import './styles/dashboard.css'
 import './styles/responsive.css'
 
 createRoot(document.getElementById('root')!).render(
-  <BrowserRouter>
+  <BrowserRouter basename="/dashboard">
     <DashboardProvider><App /></DashboardProvider>
   </BrowserRouter>,
 )

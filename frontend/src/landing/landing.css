@@ -1,0 +1,32 @@
+@import "tailwindcss" source("./");
+
+@theme {
+  --color-brand: #ff5500;
+}
+
+html {
+  background: #000;
+}
+
+body {
+  background: #000;
+  color: #fff;
+  font-family: Inter, "Helvetica Neue", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: #ff5500;
+  color: #000;
+}
+
+@keyframes proto-pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+.proto-pop { animation: proto-pop 0.35s ease-out both; }
+
+@keyframes proto-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes proto-dash { to { stroke-dashoffset: -20; } }
+.proto-line { animation: proto-fade 0.3s both, proto-dash 1s linear infinite; }
